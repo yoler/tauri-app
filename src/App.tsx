@@ -1,50 +1,89 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useState } from 'react';
+import { Sidebar } from './components/Sidebar';
+import { Header } from './components/Header';
+import { ContentArea } from './components/ContentArea';
+import { CreateProjectModal } from './components/CreateProjectModal';
+import { GlobalSettings } from './components/GlobalSettings';
+import './App.css';
+
+interface Project {
+  id: string;
+  name: string;
+  lastUpdated: string;
+}
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [view, setView] = useState<'dashboard' | 'workspace'>('dashboard');
+  const [activeStep, setActiveStep] = useState(1);
+  const [projectName, setProjectName] = useState('');
+  const [projects, setProjects] = useState<Project[]>([]);
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+  const handleCreateConfirm = (name: string) => {
+    const newProject: Project = {
+      id: Date.now().toString(),
+      name,
+      lastUpdated: new Date().toISOString().replace('T', ' ').substring(0, 16)
+    };
+    
+    setProjects(prev => [newProject, ...prev]);
+    setProjectName(name);
+    setView('workspace');
+    setActiveStep(1);
+    setIsModalOpen(false);
+  };
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
+    <>
+      <div className={`layout-container ${isCollapsed ? 'sidebar-collapsed' : ''}`}>
+        <Sidebar 
+          isCollapsed={isCollapsed} 
+          activeStep={view === 'workspace' ? activeStep : undefined}
+          onStepClick={view === 'workspace' ? (step: number) => {
+            if (step === 1) {
+              setIsModalOpen(true);
+            } else {
+              setActiveStep(step);
+            }
+          } : undefined}
+          onLogoClick={() => setView('dashboard')}
         />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+        <div className="main-layout">
+          <Header 
+            onToggleSidebar={() => setIsCollapsed(!isCollapsed)} 
+            view={view}
+            projectName={projectName}
+            onNextStep={() => setActiveStep((prev: number) => Math.min(prev + 1, 7))}
+          />
+          {view === 'dashboard' ? (
+            <ContentArea 
+              projects={projects} 
+              onOpenModal={() => setIsModalOpen(true)} 
+            />
+          ) : (
+            <div className="workspace-view">
+              {activeStep === 1 ? (
+                <GlobalSettings />
+              ) : (
+                <div className="workspace-placeholder">
+                   <div className="placeholder-content">
+                      <h3>步骤 {activeStep}</h3>
+                      <p>该功能模块正在开发中，按图中 UI 演示目前先留空。</p>
+                   </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      {isModalOpen && (
+        <CreateProjectModal 
+          onClose={() => setIsModalOpen(false)} 
+          onConfirm={handleCreateConfirm}
+        />
+      )}
+    </>
   );
 }
 
