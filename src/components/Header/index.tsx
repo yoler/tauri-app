@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlignJustify, Box, Folder, User, Building2 } from 'lucide-react';
-import './Header.css';
+import './index.css';
 
 interface HeaderProps {
   onToggleSidebar: () => void;
@@ -17,9 +17,11 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <header className="header">
-      <button className="menu-toggle" onClick={onToggleSidebar}>
-        <AlignJustify size={20} />
-      </button>
+      {view === 'workspace' && (
+        <button className="menu-toggle" onClick={onToggleSidebar}>
+          <AlignJustify size={20} />
+        </button>
+      )}
 
       {view === 'dashboard' ? (
         <div className="tab-group">

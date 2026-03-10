@@ -1,8 +1,7 @@
 import { Clapperboard, Check } from 'lucide-react';
-import './Sidebar.css';
+import './index.css';
 
 const steps = [
-  '全局设定',
   '故事剧本',
   '场景角色道具',
   '分镜脚本',

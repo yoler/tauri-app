@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, Share2, MoreHorizontal, Network } from 'lucide-react';
-import './ContentArea.css';
+import './index.css';
 
 interface Project {
   id: string;
@@ -11,9 +11,10 @@ interface Project {
 interface ContentAreaProps {
   projects: Project[];
   onOpenModal: () => void;
+  onOpenProject: (name: string) => void;
 }
 
-export const ContentArea: React.FC<ContentAreaProps> = ({ projects, onOpenModal }) => {
+export const ContentArea: React.FC<ContentAreaProps> = ({ projects, onOpenModal, onOpenProject }) => {
   return (
     <main className="content-area">
       <div className="projects-grid">
@@ -28,7 +29,7 @@ export const ContentArea: React.FC<ContentAreaProps> = ({ projects, onOpenModal 
 
         {/* Existing Projects */}
         {projects.map(project => (
-          <div key={project.id} className="project-card">
+          <div key={project.id} className="project-card" onClick={() => onOpenProject(project.name)} style={{ cursor: 'pointer' }}>
             <div className="project-thumbnail">
               <Network size={40} color="rgba(255,255,255,0.4)" />
             </div>

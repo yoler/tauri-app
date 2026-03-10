@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, ChevronRight } from 'lucide-react';
-import './CreateProjectModal.css';
+import './index.css';
 
 interface CreateProjectModalProps {
   onClose: () => void;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Monitor, Smartphone, Info } from 'lucide-react';
-import './GlobalSettings.css';
+import './index.css';
 
 export const GlobalSettings: React.FC = () => {
   return (
